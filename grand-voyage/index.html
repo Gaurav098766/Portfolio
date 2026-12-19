@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#052e47">
+<title>Gaurav Sharma · Backend &amp; AI Engineer</title>
+<meta name="description" content="Explore Gaurav Sharma’s backend and AI work, from marketing agents and client notifications to open-source retrieval systems, in an interactive 3D archipelago.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23082c38'/%3E%3Cpath fill='%23ffdb90' d='m16 1 3 12 12 3-12 3-3 12-3-12-12-3 12-3z'/%3E%3C/svg%3E">
+<!--STYLE-->
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+  <symbol id="star" viewBox="0 0 60 60">
+    <g fill="none" stroke="currentColor"><circle cx="30" cy="30" r="21"/><circle cx="30" cy="30" r="18" stroke-dasharray="1 3"/>
+    <path d="M13 13 30 25 47 13 35 30 47 47 30 35 13 47 25 30Z"/>
+    <path fill="currentColor" d="m30 1 4 25 25 4-25 4-4 25-4-25-25-4 25-4Z"/><circle cx="30" cy="30" r="4" fill="#0a3544"/></g>
+  </symbol>
+</defs></svg>
+<header>
+  <a class="logo" href="#home" aria-label="Gaurav Sharma, home"><svg><use href="#star"/></svg><span>The Grand Voyage</span></a>
+  <nav aria-label="Portfolio">
+    <button data-open="map"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Map</button>
+    <button data-open="work">Work</button>
+    <a href="#experience">Journey</a>
+    <button class="border" data-open="9">Contact <span>↗</span></button>
+    <button id="pause" aria-label="Pause motion" title="Pause motion">Ⅱ</button>
+    <button id="audio" aria-pressed="false" aria-label="Sound" title="Sound off"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="off" d="m16 9 6 6m0-6-6 6"/><path id="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+  </nav>
+</header>
+<main>
+  <section id="world" aria-label="Island journey">
+    <div id="fallback" hidden><img src="ART0" alt="The Compiler sailing toward a tropical harbour"></div>
+    <canvas id="ocean" aria-label="Drag horizontally to orbit the ship"></canvas>
+    <div class="shade"></div><canvas id="wind" aria-hidden="true"></canvas>
+  </section>
+  <section id="cover" aria-label="Introduction">
+    <div class="hero">
+      <div class="eyebrow">Backend &amp; AI engineer</div>
+      <h1><span>Gaurav</span><span>Sharma</span></h1>
+      <p>I build AI agents, backend services and data pipelines at LayerFive.</p>
+      <div id="boarding" role="group" aria-label="Choose voyage audio">
+        <strong>Enter the Grand Voyage</strong>
+      </div>
+      <div class="actions" id="departed" hidden><span class="scroll"><b aria-hidden="true">↓</b> Scroll to sail</span><button class="plain" data-open="work">View work ↗</button></div>
+      <div id="soundChoices">
+        <a id="overtaken" href="https://www.youtube.com/watch?v=bfW6dzCFy2A" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Play Overtaken</a>
+        <button id="quiet" class="plain">Silent</button>
+        <button id="score" title="Original offline soundtrack">Original score</button>
+      </div>
+    </div>
+
+  </section>
+  <div id="incoming" aria-hidden="true"></div>
+  <section id="feature" aria-label="Island log" hidden></section>
+  <section id="history" aria-label="Career journey" hidden></section>
+  <div class="ruler">
+    <span id="reading"></span>
+    <nav id="stops" aria-label="Jump to an island"></nav>
+    <span id="bearing"></span>
+  </div>
+</main>
+<div id="distance" aria-hidden="true"></div>
+<aside id="radio" aria-label="Video player" hidden>
+  <div><a href="https://www.youtube.com/watch?v=bfW6dzCFy2A" target="_blank" rel="noopener">Overtaken · YouTube ↗</a>
+    <button id="move" aria-label="Move video" title="Move video">⇆</button>
+    <button id="stop" aria-label="Close video" title="Close video">×</button>
+  </div>
+  <div id="player"></div>
+  <div class="transport"><span id="playing" role="status"></span><button id="resume" hidden>Play with sound</button></div>
+</aside>
+<div id="scrim" hidden></div>
+<dialog aria-labelledby="heading">
+  <button id="close" aria-label="Close">×</button>
+  <div id="paper"></div>
+</dialog>
+<div role="status" id="notice"></div>
+<noscript>Enable JavaScript to sail, or email <a href="mailto:gaurav1223344@gmail.com">gaurav1223344@gmail.com</a>.</noscript>
+<!--CODE-->
+</body></html>

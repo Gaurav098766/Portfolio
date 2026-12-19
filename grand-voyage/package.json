@@ -1,0 +1,19 @@
+{
+  "name": "grand-voyage",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node build.mjs && node --test checks.mjs",
+    "build": "node build.mjs",
+    "start": "node build.mjs && node serve.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/bodoni-moda": "^5.2.5",
+    "@fontsource/dm-sans": "^5.2.5",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
