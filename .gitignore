@@ -1,1 +1,4 @@
 .env
+
+# The legacy React portfolio is an independent local repository.
+/client1/
