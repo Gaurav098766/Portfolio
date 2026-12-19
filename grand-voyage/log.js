@@ -1,20 +1,17 @@
-const milestones=[
-  ['2020 – 2024','PDEU','Gandhinagar · B.Tech',
-    'I studied Information and Communication Technology at Pandit Deendayal Energy University and graduated with a <b>9.21 / 10 GPA</b>.',0,'My background'],
-  ['Jun – Aug 2023','Minfy','Software Engineer Intern',
-    'While at university, I built a TypeScript authentication service on AWS EKS and a WebSocket API using Lambda and DynamoDB. I improved MongoDB storage efficiency by <b>20%</b>.',8,'Cloud services'],
-  ['Jan 2024 – Apr 2025','InfoAnalytica','Software Engineer',
-    'I orchestrated <b>44 modules</b> with Celery and Redis and built a Next.js dashboard for live monitoring. Reworking a WooCommerce extractor cut EC2 costs by <b>57%</b> and memory use by <b>83%</b>.',7,'Python at scale'],
-  ['Apr 2025 – Present','LayerFive','Software AI Engineer',
-    'I built a marketing agent with <b>8 skills and 39+ tools</b>. My notification platform has handled <b>5,000+ deliveries</b> for 93 accounts. I also built ingestion pipelines, custom reporting and dashboard services.',1,'Marketing agent']
-]
+import {milestones} from './career.js'
 const landmarks=[
   '<path fill="#ffe49a" d="M23 72V35h74v37z"/><path fill="#f44b2d" d="M14 36 60 9l46 27z"/><path fill="#663729" d="M55 12V2h18l-6 5 6 5z"/><path fill="#fffcdf" d="M25 39h9v31h-9zm20 0h9v31h-9zm21 0h9v31h-9zm20 0h9v31h-9z"/><circle cx="60" cy="25" r="5" fill="#ffcb35"/>',
   '<path fill="#fff4ce" d="M17 72V36h22v9h10V23h22v22h10v-9h22v36z"/><path fill="#00b8b4" d="M12 36 28 9l16 27zm29-13L60 1l19 22zm35 13L92 9l16 27z"/><path d="M56 57h8v15h-8zm-32-9h7v10h-7zm65 0h7v10h-7z"/>',
-  '<path fill="#46506a" d="m10 73 36-54h27l35 54z"/><path fill="#ff652b" d="m46 19-24 43 24-26 1 19 14-24 9 14 1-13 21 22-19-35z"/><path fill="#ffc933" d="m53 18-8-12 12 5 4-10 4 11 12-7-9 13z"/>',
-  '<path fill="#fff1c6" d="M39 74 50 26h20l11 48z"/><path fill="#ff462f" d="m43 54 33 2 3 12-39-1zm5-21h24l3 12H45zM42 15 60 3l18 12z"/><path fill="#ffdb37" d="M48 15h24v12H48z"/><path d="M39 27h42M61 16v10"/>'
 ]
-const icon=i=>`<svg class="islet" aria-hidden="true" viewBox="0 0 120 100" stroke="#11142d" stroke-width="3" stroke-linejoin="round"><ellipse fill="#08cfc6" cx="60" cy="81" rx="58" ry="14"/><ellipse fill="#ffc959" cx="60" cy="74" rx="50" ry="13"/><g>${landmarks[i]}</g><path d="M8 87q10 8 20 0t20 0m22 1q10 8 20 0t20 0" stroke="#fff" fill="none"/></svg>`
+const mill='<path fill="#ffb451" d="M15 73V37l26 13V33l23 14 8-37h15l5 43h13v20Z"/><path fill="#f64a26" d="M68 28h22v10H68z"/><g fill="#81f5fc"><path d="M25 54h11v11H25zm22 0h11v11H47z"/></g><g class="spark" fill="#ffeed8"><circle cx="84" cy="4" r="6"/><circle cx="98" cy="-4" r="8"/></g>'
+const icons={
+  PDEU:landmarks[0],
+  AVIPL:'<path fill="#ffb041" d="M13 53h94L91 73H32Z"/><path fill="#fff2bb" d="M57 53V6L22 49h35m6-35 33 35H63Z"/><path fill="#e33b20" d="M57 6V-3l20 5Z"/>',
+  Minfy:'<path fill="#f6f7ff" d="M22 60a15 15 0 0 1 3-30 24 24 0 0 1 43-11 18 18 0 0 1 28 12 15 15 0 1 1 0 29Z"/><path fill="#159ebc" d="M32 36h56v17H32zm0 20h56v17H32z"/><path stroke="gold" stroke-width="5" d="M39 44h10m-10 21h10"/>',
+  infoAnalytica:mill+'<g class="turning"><circle cx="83" cy="51" r="23" fill="#ffa82d"/><path d="M83 28v46M60 51h46M67 35l32 32m0-32L67 67"/><circle cx="83" cy="51" r="7" fill="#40e8bf"/></g>',
+  LayerFive:landmarks[1]+'<path class="spark" d="m25 51 17-11 15 6 19-19 13 6 16-21" stroke="#fe5627" stroke-width="5" fill="none"/>'
+}
+export const landmark=org=>`<svg class="islet" aria-hidden="true" viewBox="0 -14 120 114" stroke="#11142d" stroke-width="3" stroke-linejoin="round"><ellipse fill="#08cfc6" cx="60" cy="81" rx="58" ry="14"/><ellipse fill="#ffc959" cx="60" cy="74" rx="50" ry="13"/><g>${icons[org]}</g><path d="M8 87q10 8 20 0t20 0m22 1q10 8 20 0t20 0" stroke="#fff" fill="none"/></svg>`
 export function makeHistory(root){
   root.innerHTML=`<div class="loghead"><span>Captain’s log  /  2020 – today</span><h2>The waters I’ve crossed</h2></div>
     <div class="tracks"><svg class="seaRoute" aria-hidden="true"><path id="dots"/><path id="sailed"/></svg>
@@ -25,10 +22,10 @@ export function makeHistory(root){
       <path d="M5 58q30 10 70-2L62 76H21Z" fill="#b34d20"/><path d="M15 67h53" stroke="gold"/>
       <path d="M3 77q9 9 18 0 9 9 18 0 9 9 18 0 9 9 18 0" fill="none" stroke="#5bfaff"/>
     </svg>
-    ${milestones.map(([date,org,role,copy,link,label],i)=>`<div class="checkpoint">
-      ${icon(i)}<article><span>${date}</span><h3>${org}</h3><h4>${role}</h4><p>${copy}</p><button data-open="${link}">${label} ↗</button></article>
+    ${milestones.map(([date,org,role,copy,link,label])=>`<div class="checkpoint">
+      ${landmark(org)}<article><span>${date}</span><h3>${org}</h3><h4>${role}</h4><p>${copy}</p>${link==null?'':`<button data-open="${link}">${label} ↗</button>`}</article>
     </div>`).join('')}</div>
-    <div class="logend">Next landfall &nbsp; ✦ &nbsp; Treasure Island</div>`
+    <div class="logend"><a href="#bottle">Something in the water &nbsp; ✦ &nbsp; Look closer ↓</a></div>`
   const track=root.querySelector('.tracks'),boat=root.querySelector('.vessel')
   const records=[...track.querySelectorAll('.checkpoint')]
   const route=track.querySelector('#sailed')

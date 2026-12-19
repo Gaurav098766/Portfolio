@@ -1,3 +1,4 @@
+import {makeBottle} from './bottle.js'
 import {printPass,spray,dolphins} from './effects.js'
 import {buildPort} from './islands.js'
 import * as T from 'three'
@@ -6,6 +7,8 @@ const {sin,cos,PI}=Math
 const mix=T.MathUtils.lerp
 const ease=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 const V=(...a)=>new T.Vector3(...a)
+export const intercept=.56
+const crossingZ=p=>24+137*(1-ease(p,.10,1))
 let seed=11
 const rand=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
 
@@ -324,14 +327,14 @@ function sky(scene){
   const m=clouds.finish()
   m.material=new T.MeshLambertMaterial({color:0xfff5ea,emissive:0x8192a4,fog:false})
   const g=new T.SphereGeometry(380,32,24)
-  const skyUniforms={horizon:{value:new T.Color()},zenith:{value:new T.Color()}}
+  const skyUniforms={sunset:{value:0},horizon:{value:new T.Color()},zenith:{value:new T.Color()}}
   const s=new T.Mesh(g,new T.ShaderMaterial({uniforms:skyUniforms,
     side:T.BackSide,depthWrite:false,
     vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec3 dir;uniform vec3 horizon,zenith;
+    fragmentShader:`varying vec3 dir;uniform vec3 horizon,zenith;uniform float sunset;
     void main(){
       vec3 d=normalize(dir);
-      float r=distance(d,normalize(vec3(.42,.172,-1.)));
+      float r=distance(d,normalize(mix(vec3(.42,.172,-1.),vec3(1.,.073,-.15),sunset)));
       vec3 c=mix(horizon,zenith,smoothstep(-.17,.29,d.y));
       float theta=atan(d.y-.085,d.x+.54);
       float rays=step(.6,sin(theta*39.));
@@ -406,7 +409,7 @@ export function makeScene(canvas,flagArt,redraw){
   scene.add(skyRoot)
   const {clouds,skyUniforms}=sky(skyRoot),water=ocean(scene),vessel=ship(scene,flagArt,redraw),flock=birds(scene)
   const press=printPass(renderer),foam=spray(vessel.boat),leap=dolphins(scene)
-  let active,outgoing,from=0
+  let active,outgoing,bottle,from=0
   const color=new T.Color(),pool=new Map()
   function getPort(id){
     let item=pool.get(id)
@@ -446,11 +449,11 @@ export function makeScene(canvas,flagArt,redraw){
   function lowerResolution(){
     if(pixelLimit>570000){pixelLimit*=.55;resize()}
   }
-  function draw(p,t,turn,tilt,offset=0,lift=0,thrust=0){
+  function draw(p,t,turn,tilt,offset=0,lift=0,thrust=0,message=null){
     const mobile=camera.aspect<=1
     const k=ease(p,.08,.93),dock=ease(p,.59,1)
     const departing=!!outgoing,away=departing?1-ease(p,0,.29):0
-    const z=24+(departing?137:81)*(1-ease(p,departing ? .10 : 0,1))
+    const z=departing?crossingZ(p):24+81*(1-ease(p,0,1))
     const x=-2.35+sin(PI*p)*2.4
     const shift=departing?92*(1-ease(p,0,.53)):0
     placePorts(active,outgoing,shift,p,t)
@@ -458,7 +461,16 @@ export function makeScene(canvas,flagArt,redraw){
     function blend(target,n){target.setHex(a[n]).lerp(color.setHex(b[n]),k)}
     blend(skyUniforms.horizon.value,0);blend(skyUniforms.zenith.value,1)
     blend(scene.fog.color,0);blend(water.tint.value,2);blend(sun.color,4)
-    const night=mix(a[5],b[5],k)
+    const sunset=message?.enter||0
+    skyUniforms.sunset.value=sunset
+    if(sunset){
+      skyUniforms.horizon.value.lerp(color.setHex(0xffac59),sunset)
+      skyUniforms.zenith.value.lerp(color.setHex(0x532260),sunset)
+      water.tint.value.lerp(color.setHex(0xe47d94),sunset)
+      scene.fog.color.lerp(color.setHex(0xffab60),sunset)
+      sun.color.lerp(color.setHex(0xff9f4b),sunset)
+    }
+    const night=mix(a[5],b[5],k)+sunset*.6
     hemi.intensity=mix(a[3],b[3],k)
     sun.intensity=2.46-night*.88
     clouds.material.emissive.setHex(0x617588).multiplyScalar(1-night)
@@ -481,20 +493,27 @@ export function makeScene(canvas,flagArt,redraw){
     const bend=sin(p*PI)
     const side=active.id%2===1?-1:1
     const bob=sin(t*.53)
-    const angle=((.93+.083*bob)*(1-ease(p,.04,.52))-.53*sin(p*PI*1.1))*(1-away)*(1-dock)*side+turn
+    const angle=((.93+.083*bob)*(1-ease(p,.04,.52))-.53*sin(p*PI*1.1))*(1-away)*(1-dock)*side+turn-1.54*sunset
     const wide=dock+away
     const dockRange=mobile?Math.max(56,31/camera.aspect):T.MathUtils.clamp(117/camera.aspect-24,41,56)
     const range=mix(mobile?Math.max(23,12/camera.aspect):18.5,dockRange,wide)
-    const height=5.1+sin(p*PI)*6.25+wide*14.5+tilt+.35*bob+water.vortex.value*5.8
-    camera.position.set(x+range*sin(angle),height,z+range*cos(angle))
-    camera.lookAt(mix(x,0,wide),mix(4.7,7.7,wide),z-wide*26)
+    const height=5.1+sin(p*PI)*6.25+wide*14.5+tilt-sunset*12+.35*bob+water.vortex.value*5.8
+    // Frame the ship to port and the drifting bottle to starboard.
+    const lookout=message&&!message.done?ease(message.sail,.09,.56)*(1-ease(sunset,.18,1)):0
+    const distance=mobile?Math.max(22,13.5/camera.aspect):18
+    const lookoutX=message?mix(6.3,-.7,ease(message.sail,.68,1)):0
+    camera.position.set(mix(x+range*sin(angle),lookoutX,lookout),mix(height,7.5+.25*bob,lookout),z+mix(range*cos(angle),distance,lookout))
+    camera.lookAt(mix(mix(x,0,wide),3.2,lookout),mix(mix(4.7,7.7,wide)-sunset*1.3,3.4,lookout),z-wide*26*(1-sunset))
     camera.rotateZ(.049*bob*(1-wide)+.07*side*sin(2*PI*p))
     const drift=mobile ? .025:0
     camera.setViewOffset(innerWidth,innerHeight,-offset*innerWidth,(lift+drift)*innerHeight,innerWidth,innerHeight)
     camera.fov=(mobile?61:46)-3.6*thrust+2.4*bend
     camera.updateProjectionMatrix()
-    foam(t,.92*(1-wide)+.55*thrust);leap(x,z,t,1-wide)
+    foam(t,.92*(1-wide)+.55*thrust);leap(x,z,t,message?0:1-wide)
+    if(message)bottle??=makeBottle(renderer,scene,crossingZ(intercept)+4)
+    bottle?.float(message,t,camera)
     press.draw(scene,camera)
+    if(message)bottle.overlay(message,t)
   }
   const ray=new T.Raycaster()
   function intersects(x,y){

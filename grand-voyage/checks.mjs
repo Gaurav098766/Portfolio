@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {test} from 'node:test'
 import fs from 'node:fs'
 import {Box3,Group} from 'three'
+import {milestones} from './career.js'
 import {ports,email,github} from './ports.js'
+import {landmark} from './log.js'
 import {story} from './stories.js'
 import {dolphins,spray} from './effects.js'
 import {batch,island,placePorts} from './sea.js'
@@ -17,6 +20,7 @@ test('Every map marker and journal entry resolves to one stop',()=>{
       assert.ok(port.summary && !port.problem && !port.built)
     }else{
       assert.ok(port.problem?.trim(),port.name+' is missing the problem')
+      assert.ok(port.more?.trim(),port.name+' is missing engineering notes')
       assert.ok(port.built?.trim(),port.name+' is missing the implementation')
     }
     assert.equal(port.steps.length,port.notes.length)
@@ -106,4 +110,44 @@ test('Static and single-file editions have resolved assets',()=>{
   for(const file of paths)assert.ok(fs.existsSync('dist/publish/'+file))
   assert.doesNotMatch(offline,/\.\/art\//)
   assert.equal(offline.match(/data:image\/webp;base64,/g).length,7)
+})
+
+test('The timeline and Origin Island agree on all five career milestones',()=>{
+  const names=['PDEU','AVIPL','Minfy','infoAnalytica','LayerFive']
+  assert.deepEqual(milestones.map(([,org])=>org),names)
+  const origin=ports[0]
+  assert.deepEqual(origin.steps,names)
+  const roles=milestones.filter(m=>m[1]==='infoAnalytica')
+  assert.deepEqual(roles.map(m=>m[0]),['Jan 2024 – Apr 2025'])
+  assert.doesNotMatch(roles[0][2]+roles[0][3]+ports[7].built,/intern/i)
+  assert.match(roles[0][3],/Shopify.*WooCommerce/)
+  const route=story(0,origin,email,github)
+  assert.equal(route.match(/data-moment=/g).length,milestones.length)
+  for(const name of names){
+    assert.ok(route.includes(`<b>${name}</b>`))
+    assert.doesNotMatch(landmark(name),/undefined/)
+  }
+  assert.doesNotMatch(route,/undefined/)
+  for(const [i,[date,,,copy,id]] of milestones.entries()){
+    assert.ok(copy&&origin.notes[i].includes(date))
+    assert.doesNotMatch(origin.notes[i],/<[^>]+>/)
+    if(id!==null)assert.ok(ports[id])
+  }
+})
+test('Clockwork Kingdom features Performance Reporting',()=>{
+  const i=ports.findIndex(p=>p.slug==='clockwork')
+  assert.equal(ports[i].title,'Performance Reporting')
+  assert.match(story(i,ports[i],email,github),/Performance Reporting/)
+})
+test('The web and standalone editions embed the same downloadable résumé',()=>{
+  const bytes=fs.readFileSync('astra_resume_1.pdf')
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'2eedadd21af8d358804779a7931d71f663852512e7112723a0fa333419809e27')
+  for(const path of ['dist/publish/index.html','dist/Grand-Voyage.html']){
+    const doc=fs.readFileSync(path,'utf8')
+    assert.ok(doc.includes(bytes.toString('base64')))
+    for(const page of [1,2])assert.ok(doc.includes(fs.readFileSync('art/resume-page-'+page+'.png').toString('base64')))
+    assert.match(doc,/href="#bottle"/)
+    assert.match(doc,/href="#resume"/)
+    assert.match(doc,/astra_resume_1.pdf/)
+  }
 })

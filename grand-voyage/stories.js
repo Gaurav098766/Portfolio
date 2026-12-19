@@ -1,3 +1,6 @@
+import {milestones} from './career.js'
+import {landmark} from './log.js'
+import {linkedin} from './ports.js'
 // Each plate uses an original set of inked symbols. The courier travels along
 // the connectors as the reader scrolls through the island.
 const icons={
@@ -13,18 +16,22 @@ const icons={
   bot:'<path fill="#f7edc2" d="M7 18h50v35H7z"/><path d="M32 18V7M4 29v13m56-13v13"/><circle cx="32" cy="7" r="5" fill="#ff4328"/><rect x="13" y="24" width="38" height="23" rx="5" fill="#142043"/><path stroke="#64fff9" d="M23 31v5m18-5v5m-13 4h8"/>'
 }
 const stories=[
-  ['I’m Gaurav, a backend and AI engineer at LayerFive. My work connects the data a business collects to the decisions people make with it.', 'paper,gear,bolt','PDEU,Minfy,LayerFive'],
+  ['I’m Gaurav, a backend and AI engineer at LayerFive. My work connects the data a business collects to the decisions people make with it.', '',''],
   ['A marketer asks one question across several platforms. I built an agent that picks the right tools and streams back charts, tables and actions.','letter,bot,plot','Question,Skills,Answer'],
   ['Seven modules call one API. It finds recipients inside the right account, checks their preferences and logs every delivery.','bolt,gear,letter','Event,Routing,Delivery'],
   ['I replaced custom ad pullers with Airbyte. A retryable queue catches late conversions and rebuilds six reporting levels.','box,gear,data','Connect,Sync,Rebuild'],
   ['I built a formula compiler for reports across nine sources. Ratios are recalculated from the totals so combined returns stay accurate.','data,gear,plot','Metrics,SQL,Report'],
   ['I built a research assistant for cancer immunotherapy papers. It routes questions to hybrid search, SQL, a knowledge graph or live data.','paper,search,bot','Papers,Retrieve,Answer'],
   ['Who should review a new manuscript? My service compares keyphrases in the submission with a reviewer’s previous publications.','paper,search,plot','Submit,Compare,Rank'],
-  ['I rebuilt a WooCommerce extractor in asynchronous Python. Running network waits concurrently also cut memory use by 83%.','box,bolt,plot','Jobs,Parallel,Results'],
+  ['I rebuilt Shopify and WooCommerce data extraction. Concurrent requests cut EC2 costs on both platforms and reduced WooCommerce memory use by 83%.','box,bolt,plot','Jobs,Parallel,Results'],
   ['I built a TypeScript authentication service on AWS EKS and a WebSocket API with Lambda and DynamoDB during my internship at Minfy.','cloud,bolt,data','Connect,Lambda,Store'],
   ['You’ve reached the end of my chart. Have a project in mind or a role to discuss? I’d love to hear what you’re building.','','']
 ]
 export function storyArt(i){
+  if(i===0)return `<div class="career-strip" role="group" aria-label="Career milestones">
+    ${milestones.map(([date,org,role],n)=>`<button data-open="0" data-moment="${n}" aria-label="${org} · ${role} · ${date}">
+      ${landmark(org)}<b>${org}</b></button>`).join('')}
+  </div>`
   const [,keys,steps]=stories[i]
   return keys?`<div class="strip" aria-label="How it works">${keys.split(',').map((key,n)=>`<div><svg aria-hidden="true" viewBox="0 0 64 64" stroke="#11142b" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">${icons[key]}</svg><b>${steps.split(',')[n]}</b></div>`).join('')}</div>`:''
 }
@@ -34,7 +41,7 @@ export function story(i,p,email,github){
     <h2>${p.title}</h2>
     ${storyArt(i)}
     <p>${stories[i][0]}</p>
-    ${i===9?`<a class="reply" href="mailto:${email}">${email} ↗</a><div class="byline"><a href="${github}" target="_blank" rel="noopener">GitHub ↗</a><a href="#home">Back to sea ↑</a></div>`:
+    ${i===9?`<a class="reply" href="mailto:${email}">${email} ↗</a><div class="byline"><a href="${github}" target="_blank" rel="noopener">GitHub ↗</a><a href="${linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a><a href="#resume">Résumé ↗</a><a href="#home">Back to sea ↑</a></div>`:
     `<div class="byline"><span><b>${p.stat}</b> ${p.unit}</span><button data-open="${i}">${i===0?'My story':'Inside the build'} ↗</button></div>`}
   </article>`
 }

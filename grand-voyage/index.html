@@ -23,6 +23,7 @@
     <button data-open="map"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Map</button>
     <button data-open="work">Work</button>
     <a href="#experience">Journey</a>
+    <a href="#resume">Résumé</a>
     <button class="border" data-open="9">Contact <span>↗</span></button>
     <button id="pause" aria-label="Pause motion" title="Pause motion">Ⅱ</button>
     <button id="audio" aria-pressed="false" aria-label="Sound" title="Sound off"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="off" d="m16 9 6 6m0-6-6 6"/><path id="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
@@ -54,6 +55,7 @@
   <div id="incoming" aria-hidden="true"></div>
   <section id="feature" aria-label="Island log" hidden></section>
   <section id="history" aria-label="Career journey" hidden></section>
+  <section id="message" aria-label="Résumé in a bottle" hidden></section>
   <div class="ruler">
     <span id="reading"></span>
     <nav id="stops" aria-label="Jump to an island"></nav>
@@ -67,7 +69,7 @@
     <button id="stop" aria-label="Close video" title="Close video">×</button>
   </div>
   <div id="player"></div>
-  <div class="transport"><span id="playing" role="status"></span><button id="resume" hidden>Play with sound</button></div>
+  <div class="transport"><span id="playing" role="status"></span><button id="resumeAudio" hidden>Play with sound</button></div>
 </aside>
 <div id="scrim" hidden></div>
 <dialog aria-labelledby="heading">

@@ -24,13 +24,17 @@ The cover offers three choices. Scrolling without choosing keeps the site silent
 
 - Scroll down or swipe up to sail. Reverse the scroll to retrace the route. Horizontal dragging orbits the ship. Pause freezes ambient motion while the page stays scrollable.
 - Read the comic panels as you approach each island. Select the landmark or the link in its panel to explore the project.
-- **Journey** jumps to the career chart between Sky Citadel and Treasure Island. Scroll through all four milestones and follow their links to the journal.
+- **Journey** jumps to the career chart between Sky Citadel and Treasure Island. Follow five milestones from PDEU through AVIPL, Minfy and infoAnalytica to LayerFive.
+- **Bottle** at `#bottle` is a mid-crossing pickup. Scroll after the career chart to approach it in the water and lift it into view.
+- **Résumé** jumps to the message in a bottle at `#resume`. Drag the letter up, tap it, or scroll to open it. Continue scrolling to read the parchment. Pull down on its top edge to roll it up. You can also view or download the PDF directly.
 - **Map** and the route markers jump directly to a destination. The browser stores discovered islands locally if storage is available.
 - **Work** opens the project index from any scene. Project examples are local simulations. Email links open the visitor’s mail application.
 - Use **M** for the map, arrow keys for navigation, and **Escape** to close a journal or return home. Sound is off until enabled. Reduced motion uses static camera views with no ambient movement. Without WebGL 2 the illustrated map and journal stay available.
 
 ## Source guide
 
+- `career.js` supplies the history and the clickable Origin Island route. `astra_resume_1.pdf` is embedded unchanged for viewing and downloading. The scroll displays full-page renders of that file. To update them, run `pdftoppm -scale-to-x 1750 -scale-to-y -1 -png astra_resume_1.pdf art/resume-page`, check the final text position in `message.js`, update the reference checksum in `checks.mjs` and rebuild.
+- `message.js` controls the letter and `bottle.js` draws the glass, wax seal, ribbon and paper curls.
 - `ports.js` holds portfolio copy, facts, sample interactions, links and map locations.
 - `main.js` handles navigation, keyboard input, the journal and rendering lifecycle.
 - `stories.js` builds the comic panels and `log.js` draws the career route.

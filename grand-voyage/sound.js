@@ -215,3 +215,15 @@ export async function visibility(){
   gain.setTargetAtTime(.57,ctx.currentTime,.07)
   schedule();clock=setInterval(schedule,85)
 }
+export function uncork(){
+  if(!audible||ctx.state!=='running')return
+  const t=ctx.currentTime
+  const pop=ctx.createOscillator(),gain=ctx.createGain()
+  pop.frequency.setValueAtTime(320,t)
+  pop.frequency.exponentialRampToValueAtTime(930,t+.065)
+  gain.gain.setValueAtTime(.095,t)
+  gain.gain.exponentialRampToValueAtTime(.001,t+.11)
+  pop.connect(gain).connect(master)
+  pop.start(t);pop.stop(t+.12)
+  rush(t+.1,3100,.35,.038,master)
+}

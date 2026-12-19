@@ -13,7 +13,7 @@ Scroll or swipe to sail, reverse direction to revisit an island, or drag horizon
 | World map | Captain’s log |
 | --- | --- |
 | [![Illustrated route from Origin Island to Treasure Island](docs/screenshots/map.jpg)](docs/screenshots/map.jpg) | [![Career chart starting at PDEU and continuing to Minfy](docs/screenshots/journey.jpg)](docs/screenshots/journey.jpg) |
-| Follow the dotted route across all ten islands. | Trace my path from PDEU through Minfy, InfoAnalytica and LayerFive. |
+| Follow the dotted route across all ten islands. | Follow five milestones from PDEU to LayerFive, then look for my résumé in a bottle on the way to Treasure Island. |
 
 | Automaton Island | Sunken Library |
 | --- | --- |

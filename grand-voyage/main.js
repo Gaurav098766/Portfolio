@@ -1,7 +1,8 @@
+import {makeMessage} from './message.js'
 import {wind} from './effects.js'
 import {makeHistory} from './log.js'
 import {story} from './stories.js'
-import {makeScene} from './sea.js'
+import {makeScene,intercept} from './sea.js'
 import flagArt from './art/straw-hat.png'
 import {ports,email,github,linkedin} from './ports.js'
 import * as audio from './sound.js'
@@ -33,6 +34,12 @@ function fade(x,a,b){
 let observedHash=location.hash
 let stages=[],total=0,logTop=0,logBottom=0,shown=-1,position=0,speed=0,windTime=0,rendered=false
 const reduced=()=>motion.matches||paused
+function seek(y){
+  position=y
+  scrollTo(0,Math.round(y))
+  sync()
+}
+const message=makeMessage($('#message'),seek,reduced,audio.uncork)
 const rail=$('#stops')
 rail.innerHTML=ports.map((p,i)=>`<a href="#${p.slug}" aria-label="${p.name}" title="${p.name}"><span>${number(i)}</span></a>`).join('')
 const markers=[...rail.children]
@@ -53,7 +60,7 @@ function measure(){
     if(i===9){
       logTop=start
       logBottom=logTop+log.offsetHeight+h*.86
-      start=logBottom
+      start=message.measure(logBottom)
     }
     const card=cards[i]
     card.hidden=false
@@ -78,6 +85,7 @@ function show(el,alpha,x=0,y=0,s=1,r=0){
 function hashAt(y){
   if(y<stages[0].dock*.48)return 'home'
   if(y>=logTop&&y<logBottom)return 'experience'
+  if(y>=logBottom&&y<stages[9].start)return y<message.sighting+innerHeight*.49?'bottle':'resume'
   return ports[stages.findIndex(a=>a.end>y)]?.slug||'treasure'
 }
 function fallback(){
@@ -88,6 +96,7 @@ function fallback(){
 }
 function paint(y,dt){
   const h=innerHeight,w=innerWidth,tall=w<=h,muteMotion=reduced()
+  const letter=message.update(y,failed)
   const timeline=y>=logTop&&y<logBottom
   document.body.classList.toggle('inLog',timeline)
   let i=stages.findIndex(a=>y<a.end)
@@ -100,15 +109,15 @@ function paint(y,dt){
   const leave=i===9?0:fade(hold,.80,1)
   const read=entry*(1-leave)
   const side=i%2?-1:1
-  audio.score(timeline?'memory':i===9?'treasure':hero>.7?'harbour':read>.45?'island':'passage')
+  audio.score(timeline||letter?'memory':i===9?'treasure':hero>.7?'harbour':read>.45?'island':'passage')
   const beat=muteMotion?0:audio.pulse()
   const kickoff=muteMotion?0:hero*Math.sin(Math.PI*clamp((time-launch)/3.2))
   if(video&&radioSide!==side){
     radioSide=side
     radio.classList.toggle('left',!tall&&side<0)
   }
-  const shipShift=tall?0:hero*.196+side*read*.20
-  const lift=tall?hero*.174+read*.193:0
+  const shipShift=letter?(tall?0:-.016*letter.enter):tall?0:hero*.196+side*read*.20
+  const lift=letter&&tall?.19*letter.enter:tall?hero*.174+read*.193:0
   progress=muteMotion?(f<.52?0:1):f
   if(i!==current){
     current=i
@@ -126,14 +135,14 @@ function paint(y,dt){
   if(rendered&&location.hash===observedHash&&Math.abs(scrollY-y)<2&&location.hash!=='#'+mark&&(location.hash||mark!=='home')){
     history.replaceState(null,'','#'+mark);observedHash=location.hash
   }
-  const title=timeline?'My journey':hero>.1?'Backend & AI Engineer':ports[i].name
-  const caption=timeline?'Captain’s log':hero>.1?'Open sea':number(i)+' / '+ports[i].name
+  const title=letter?'Résumé':timeline?'My journey':hero>.1?'Backend & AI Engineer':ports[i].name
+  const caption=mark==='bottle'?'Open sea':letter?'My résumé':timeline?'Captain’s log':hero>.1?'Open sea':number(i)+' / '+ports[i].name
   if($('#reading').textContent!==caption){
     $('#reading').textContent=caption
     document.title='Gaurav Sharma · '+title
     markers.forEach((el,n)=>{
       el.classList.toggle('visited',visited.has(n))
-      if(n===i&&hero<.1&&!timeline)el.setAttribute('aria-current','step')
+      if(n===i&&hero<.1&&!timeline&&!letter)el.setAttribute('aria-current','step')
       else el.removeAttribute('aria-current')
     })
   }
@@ -150,6 +159,7 @@ function paint(y,dt){
     const v=spill*(.5-fade(hold,.08,.74))
     show(card,read,muteMotion?0:-side*(1-read)*w*.22,v+(muteMotion?0:(1-entry-leave)*85),scale,muteMotion?0:side*(read-1)*6)
     card.style.setProperty('--path',clamp((hold+.1)*1.55))
+    card.querySelectorAll('.career-strip button').forEach((item,n)=>item.classList.toggle('lit',hold>=.09*n||muteMotion))
     card.querySelectorAll('.strip>div').forEach((item,n)=>item.classList.toggle('lit',hold>.18*n||muteMotion))
   }
   const top=logTop+h*.92-y
@@ -160,13 +170,15 @@ function paint(y,dt){
   $('#world').style.setProperty('--intro',hero)
   const surge=muteMotion?0:Math.min(1,.13+speed*.5+.38*flash+.28*beat+.43*kickoff)
   const arc=muteMotion||timeline?0:Math.sin(hold*Math.PI)*.235*side
-  if(!failed)scene.draw(progress,time,turn+arc-.56*kickoff,tilt+.85*kickoff+.09*beat,shipShift,lift,surge)
+  // Split the final crossing at the bottle. The ship resumes at the same point.
+  const passage=i===9?(letter?intercept*letter.sail:intercept+(1-intercept)*progress):progress
+  if(!failed)scene.draw(passage,time,turn+arc-.56*kickoff,tilt+.85*kickoff+.09*beat,shipShift,lift,surge,letter)
   else{
     const path=timeline||y>=stages[0].dock*.55?art[1]:$('#fallback img').dataset.cover
     if($('#fallback img').getAttribute('src')!==path)$('#fallback img').setAttribute('src',path)
     $('#fallback img').style.objectPosition=ports[i].x+'% '+ports[i].y+'%'
   }
-  air.paint(windTime,surge,.5+shipShift,muteMotion,i,read,lift)
+  air.paint(windTime,letter?0:surge,.5+shipShift,muteMotion,i,letter?0:read,lift)
   rendered=true
 }
 function frame(now){
@@ -193,7 +205,7 @@ function sync(){
 function route(hash){
   if(dialog.open)dialog.close()
   const i=ports.findIndex(p=>p.slug===hash)
-  const y=hash==='experience'?logTop+innerHeight*.83:i>=0?stages[i].dock+innerHeight*.09:0
+  const y=hash==='bottle'?message.sighting:hash==='resume'?message.rest:hash==='experience'?logTop+innerHeight*.83:i>=0?stages[i].dock+innerHeight*.09:0
   position=Math.round(y)
   scrollTo(0,position)
   paint(position,0)
@@ -201,9 +213,10 @@ function route(hash){
 }
 function navigate(){observedHash=location.hash;route(location.hash.slice(1).replace(/^to-/,''))}
 function resize(){
+  const restore=message.bookmark(position)
   const prev=total?position/total:0
   measure()
-  position=prev*total
+  position=restore?restore():prev*total
   scrollTo(0,position)
   paint(position,0)
   sync()
@@ -226,7 +239,7 @@ canvas.onpointermove=e=>{
   sync()
 }
 canvas.onpointerup=e=>{
-  if(!drag||progress<1||!log.hidden||Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>5)return
+  if(!drag||progress<1||!log.hidden||!$('#message').hidden||Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>5)return
   if(scene.intersects(e.clientX,e.clientY)){audio.chime();openPage(current)}
 }
 canvas.onlostpointercapture=()=>drag=null
@@ -236,7 +249,7 @@ addEventListener('resize',resize)
 addEventListener('scroll',sync,{passive:true})
 motion.onchange=motionState
 document.addEventListener('visibilitychange',()=>{sync();audio.visibility()})
-const radio=$('#radio'),track=$('#overtaken'),speaker=$('#audio'),resume=$('#resume')
+const radio=$('#radio'),track=$('#overtaken'),speaker=$('#audio'),resume=$('#resumeAudio')
 let video=false,chosen=false,launch=-10,radioSide,preferred='video'
 let player,monitor,waiting,loadApi,ready=false,videoSound=false,blocked=false
 function controls(){
@@ -378,7 +391,7 @@ addEventListener('keydown',e=>{
   if(dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
   if(e.key==='Escape')route('home')
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-    const targets=[0,...stages.map(s=>s.dock+innerHeight*.09),logTop+innerHeight*.83].sort((a,b)=>a-b)
+    const targets=[0,...stages.map(s=>s.dock+innerHeight*.09),logTop+innerHeight*.83,message.sighting,message.rest,message.opened,message.reading].sort((a,b)=>a-b)
     const next=e.key==='ArrowRight'?targets.find(y=>y>scrollY+8):targets.reverse().find(y=>y<scrollY-8)
     if(next!==undefined)scrollTo(0,next)
   }
@@ -409,13 +422,13 @@ function diagram(i,n){
     3:[['OAuth','Provision','Airbyte'],['Schedule','Poll job','Queue'],['Window','Upsert','6 levels']],
     4:[['$300','$100','3×'],['$400','$200','2×'],['$700','$300','2.33×']],
     5:[['Question','Hybrid search','Papers'],['Question','SQL','Count'],['Drug','Target','Cell type'],['Router','API','Cache']],
-    6:[['Text','Extract','3 phrases'],['Reviewer A','2 shared','Higher'],['Reviewer B','1 shared','Lower']],
+    6:[['Text','Extract','3 phrases'],['Reviewer A','2 shared','2/3'],['Reviewer B','1 shared','1/4']],
     8:[['Connect','Lambda','Save ID'],['Message','Find ID','Reply'],['Disconnect','Lambda','Remove ID']]
   }
   return (sequences[i]?.[n]||[]).map(label=>'<span>'+label+'</span>').join('')
 }
 function experiment(i){
-  if(i===9)return `<div class="contact"><a href="mailto:${email}">${email} ↗</a><button id="copy">Copy email</button>${link('GitHub',github)}${link('LinkedIn',linkedin)}</div>`
+  if(i===9)return `<div class="contact"><a href="mailto:${email}">${email} ↗</a><button id="copy">Copy email</button>${link('GitHub',github)}${link('LinkedIn',linkedin)}<a href="#resume">Résumé ↗</a></div>`
   const p=ports[i]
   const controls=i===2?`<div class="options">${['In-app','Email','Slack','Slack DM'].map((name,j)=>`<button data-channel="${j}" aria-pressed="${flags[j]}">${name}</button>`).join('')}</div>
     <button class="send" id="send">Send test event ↗</button><div class="mail" aria-hidden="true"></div>`:
@@ -433,6 +446,7 @@ function chapter(i){
       ${p.problem?`<div class="build-story">
         <h3>The problem</h3><p>${p.problem}</p>
         <h3>What I built</h3><p>${p.built}</p>
+        <details><summary>Engineering notes</summary><p>${p.more}</p></details>
       </div>`:`<p>${p.summary}</p>${p.detail?'<p>'+p.detail+'</p>':''}`}
       ${i===0?'<details><summary>Education</summary><p>Pandit Deendayal Energy University, Gandhinagar<br>B.Tech, Information and Communication Technology<br>2020–2024 · GPA 9.21/10</p></details>':''}
       <div class="tags">${p.tags.join(' · ')}</div>
@@ -465,6 +479,14 @@ function openPage(id){
   dialog.scrollTop=paper.scrollTop=0
   sync()
 }
+function selectStep(btn,step){
+  for(const b of document.querySelectorAll('[data-step]'))b.setAttribute('aria-pressed',b===btn)
+  const output=$('.result')
+  output.textContent=ports[page].notes[step]
+  $('.flow').innerHTML=diagram(page,step)
+  if(!motion.matches)output.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320})
+  if(page===7)$('.meter i').style.width=[43,17,50,70][step]+'%'
+}
 function send(){
   const selected=[...document.querySelectorAll('[data-channel][aria-pressed=true]')]
   $('.flow').innerHTML=diagram(2,0)
@@ -484,19 +506,20 @@ document.addEventListener('click',async e=>{
   if(btn.hash&&btn.getAttribute('href')?.startsWith('#')){e.preventDefault();route(btn.hash.slice(1))}
   if(!['audio','score','quiet','overtaken'].includes(btn.id))audio.chime()
   const {open,visit,step,channel}=btn.dataset
-  if(open!==undefined)openPage(open)
+  if(open!==undefined){
+    openPage(open)
+    if(btn.dataset.moment!==undefined){
+      const chosen=dialog.querySelectorAll('[data-step]')[btn.dataset.moment]
+      selectStep(chosen,btn.dataset.moment)
+      chosen.focus({preventScroll:true})
+      chosen.closest('.example').scrollIntoView({block:'nearest'})
+    }
+  }
   if(visit!==undefined){
     dialog.close()
     route(+visit<0?'home':ports[visit].slug)
   }
-  if(step!==undefined){
-    for(const b of document.querySelectorAll('[data-step]'))b.setAttribute('aria-pressed',b===btn)
-    const output=$('.result')
-    output.textContent=ports[page].notes[step]
-    $('.flow').innerHTML=diagram(page,step)
-    if(!motion.matches)output.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320})
-    if(page===7)$('.meter i').style.width=[43,17,50][step]+'%'
-  }
+  if(step!==undefined)selectStep(btn,step)
   if(channel!==undefined){flags[channel]=!flags[channel];btn.setAttribute('aria-pressed',flags[channel])}
   if(btn.id==='send')send()
   if(btn.id==='copy'){

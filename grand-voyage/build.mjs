@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {buildSync} from 'esbuild'
 
 const data=(file,mime)=>'data:'+mime+';base64,'+fs.readFileSync(file).toString('base64')
-const code=buildSync({entryPoints:['main.js'],bundle:true,loader:{'.png':'dataurl'},write:false,minify:true,legalComments:'inline'}).outputFiles[0].text
+const code=buildSync({entryPoints:['main.js'],bundle:true,loader:{'.png':'dataurl','.pdf':'binary'},write:false,minify:true,legalComments:'inline'}).outputFiles[0].text
 const css=fs.readFileSync('style.css','utf8').replace(/FONT\((.*?),(.+?)\)/g,(_,name,style)=>
   data('node_modules/@fontsource/'+name+'/files/'+name+'-latin-400-'+style+'.woff2','font/woff2'))
 const licenses=['three','@fontsource/anton','@fontsource/bodoni-moda','@fontsource/dm-sans']
