@@ -1,55 +1,43 @@
-# React portfolio website.
-### About Section
-Context API to add Dark and Light theme.
+# The Grand Voyage
 
-Bootstrap to make our website responsive for any device.
+I’m Gaurav Sharma, a backend and AI engineer. I built this interactive 3D portfolio as a voyage through ten islands. Eight of them tell the stories behind my projects, from a marketing agent at LayerFive to an open-source research assistant.
 
-Typewriting effect.
+[Run locally](#run-locally) · [Explore the source](grand-voyage/) · [Read the technical guide](grand-voyage/README.md) · [LinkedIn](https://www.linkedin.com/in/gaurav-sharma-8a69b0212/)
 
-React JS Vertical timeline component to show work experience and education section.
+![The Grand Voyage opening scene with Gaurav Sharma’s ship, dolphins and a ten-stop route across the sea](docs/screenshots/cover.jpg)
 
-React js loads more pagination features.
+## Explore the islands
 
-React js sidebar with collapse features
+Scroll or swipe to sail, reverse direction to revisit an island, or drag horizontally to orbit the ship. Open **Map** to pick a destination or **Work** to jump straight to a project.
 
-React js post request to send email from contact form.
+| World map | Captain’s log |
+| --- | --- |
+| [![Illustrated route from Origin Island to Treasure Island](docs/screenshots/map.jpg)](docs/screenshots/map.jpg) | [![Career chart starting at PDEU and continuing to Minfy](docs/screenshots/journey.jpg)](docs/screenshots/journey.jpg) |
+| Follow the dotted route across all ten islands. | Trace my path from PDEU through Minfy, InfoAnalytica and LayerFive. |
 
-React js conditional rendering to generate different colors for different items.
+| Automaton Island | Sunken Library |
+| --- | --- |
+| [![Waterfalls, gears and a pagoda next to the marketing intelligence agent panel](docs/screenshots/automaton.jpg)](docs/screenshots/automaton.jpg) | [![A floating book above a whirlpool beside the ImmunoRAG project panel](docs/screenshots/library.jpg)](docs/screenshots/library.jpg) |
+| See how my agent uses 39+ tools across eight skills to answer marketing questions. | Explore how [ImmunoRAG](https://github.com/Gaurav098766/ImmunoRAG) searches 148 cancer immunotherapy papers. |
 
-React js animation for different items of our app while loading the first time and scrolling.
+## Inside the build
 
-Back-to-top scroll features in react js front end app.
+Each project journal explains **the problem** and **what I built**, then lets you try an example. On Automaton Island, choose **Ad spend** to see how the agent combines figures from Google Ads and Meta. Switch to **Conversion** to see how it uses orders and sessions. These examples run locally with sample data.
 
-Theme Features -  Dark theme and light theme for our react js app.
+![Open project journal showing the marketing agent’s design and a sample calculation combining $320 and $180 into $500 in ad spend](docs/screenshots/journal.jpg)
 
-How to send email from react js EmailJS.
+## Run locally
 
-Deployed react js app to Netlify.
+With Node.js and npm installed, run these commands from the repository root.
 
-### Packages Used:
-i) React smooth scrolling -  We will use This package to scroll from one section to another section when user clicks on the navbar.
+```sh
+cd grand-voyage
+npm ci
+npm start
+```
 
-ii) Typewriting effect - We will use this package to add different types of writing effects to our app.
+Open [http://127.0.0.1:5185](http://127.0.0.1:5185). The site uses JavaScript, Three.js and Web Audio. Sound is optional. Browsers without WebGL 2 can still open the illustrated map and project journals.
 
-iii) React slick slider -  We will use this package for our testimonial section where we will show a list of testimonials in the slider. We will also make sure that our slider is responsive to any device.
+From `grand-voyage/`, run `npm test` to build and test the site. For static hosting, run `npm run build` and publish the contents of `dist/publish/`. The build also produces a single-file copy at `dist/Grand-Voyage.html`.
 
-iv) React toastify - To show toast messages to our users when they send emails from the contact form.
-
-v) Back-to-top scroll - This package will be used for scroll-to-top features. In a single-page web app, we have many sections on one page. Therefore when our user scrolls to the last section of the page the user again needs to scroll to reach the top section. To solve this problem we will use back-to-scroll features so that they can just click on the button and then it automatically goes to the top section.
-
-vi) React reveal - This package will help us to show animation for each item. You will learn how to add animation for any fields in your react js app.
-
-vii) React Vertical Timeline Component - To show work experience and education we will use a vertical timeline component with animation and custom design.
-
-### PORT: localhost:8000
-
-### Sample Images:
-
-##### HomePage : 
-![image](https://github.com/Gaurav098766/Portfolio/assets/97042529/f3ce4682-bc80-4a8a-b22d-a8d884643047)
-
-#### Work Experience Section: 
-![image](https://github.com/Gaurav098766/Portfolio/assets/97042529/4ecc3493-8386-42aa-82ac-c95ac8ade86c)
-
-#### Contact Section:
-![image](https://github.com/Gaurav098766/Portfolio/assets/97042529/8db12e0e-555d-4cfc-b959-4bfe2ed26852)
+[Development and deployment guide](grand-voyage/README.md) · [Previous React portfolio](https://github.com/Gaurav098766/Portfolio/blob/4eb79ce8508e2dc1040fd3b45d281375ac01f69e/README.md)
